@@ -35,6 +35,10 @@ I file `api/coach.js` e `functions/api/coach.js` sono implementazioni serverless
 
 Impostazioni, diario, chat, esercizi personalizzati e sedute vengono conservati nel `localStorage` del browser/dispositivo. Non sono sincronizzati automaticamente tra dispositivi. La cancellazione dei dati del browser può comportare la perdita dello storico: è quindi importante introdurre e verificare una funzione di esportazione/importazione prima di affidarsi all'app come unico archivio.
 
+## Backup e ripristino
+
+Il pannello **Backup e ripristino dei dati** è disponibile sia nel Planner sia in Workout Studio. Esporta un file JSON locale che include impostazioni, diario, chat, checklist giornaliere, piano esercizi, esercizi personalizzati e registro delle sedute. Il ripristino verifica formato e contenuti prima di chiedere conferma e sostituisce i dati locali dell'app. Le chiavi API Gemini e Groq sono escluse dal backup e non vengono modificate dal ripristino. Conserva i file JSON in un luogo sicuro: non vengono caricati automaticamente su GitHub o su altri server.
+
 ## Sviluppo locale
 
 ```bash
