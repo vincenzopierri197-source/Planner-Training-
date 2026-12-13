@@ -1,7 +1,7 @@
 'use strict';
 
 const CACHE_PREFIX = 'planner-training-shell-';
-const CACHE_NAME = `${CACHE_PREFIX}v1`;
+const CACHE_NAME = `${CACHE_PREFIX}v2`;
 const APP_FILES = [
   './',
   './index.html',
@@ -10,7 +10,8 @@ const APP_FILES = [
   './anatomia-muscolare.webp',
   './manifest.webmanifest',
   './icon.svg',
-  './pwa-register.js'
+  './pwa-register.js',
+  './backup.js'
 ];
 
 self.addEventListener('install', (event) => {
