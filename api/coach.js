@@ -2,9 +2,9 @@ const ALLOWED_ORIGIN = 'https://vincenzopierri197-source.github.io';
 const MODEL = 'gemini-3.5-flash-lite';
 
 function send(res, status, body) {
-  res.status(status).setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
-  return res.json(body);
+  return res.status(status).json(body);
 }
 
 function getRequestBody(req) {
