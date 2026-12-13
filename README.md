@@ -32,3 +32,16 @@ L’endpoint è pubblico: configura limiti di quota/spesa nel progetto Gemini e 
 ## Catalogo
 
 Il database contiene 40 esercizi con nome italiano e internazionale, distretto, target, sinergisti, pattern, attrezzatura, curva di resistenza e ROM. Le assegnazioni del planner vengono salvate nel browser.
+
+
+## Workout Studio
+
+La pagina `workout.html` aggiunge una sezione in stile diario fitness:
+
+- Mappa muscolare interattiva con vista frontale e posteriore.
+- Libreria collegata al catalogo `exercises.js`: seleziona un distretto e aggiungi gli esercizi alla seduta.
+- Registro delle sedute con serie, kg, ripetizioni e RIR.
+- Storico allenamenti, volume totale, carico massimo e confronto dei progressi per esercizio.
+- I dati del workout vengono conservati in `localStorage` nel browser e dispositivo correnti: non sono sincronizzati automaticamente tra dispositivi.
+
+Il collegamento a Workout Studio è disponibile dalla pagina principale. La build Cloudflare Pages copia anche `workout.html` nella cartella `dist`.
