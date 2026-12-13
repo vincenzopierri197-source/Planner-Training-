@@ -25,7 +25,7 @@
     try{
       if(file.size>10485760)throw new Error('Il file supera il limite di sicurezza di 10 MB.');
       const p=JSON.parse(await file.text()), incoming=validate(p), current=collect();
-      if(!window.confirm('Ripristinare '+Object.keys(incoming).length+' archivi dal backup del '+(p.createdAt||'data non indicata')+'?\\n\\nI dati locali attuali del Planner e dello storico allenamenti saranno sostituiti. Le chiavi API non saranno modificate.'))return;
+      if(!window.confirm('Ripristinare '+Object.keys(incoming).length+' archivi dal backup del '+(p.createdAt||'data non indicata')+'?\n\nI dati locali attuali del Planner e dello storico allenamenti saranno sostituiti. Le chiavi API non saranno modificate.'))return;
       try{Object.keys(current).forEach(k=>localStorage.removeItem(k));Object.entries(incoming).forEach(([k,v])=>localStorage.setItem(k,v));}
       catch(e){Object.keys(collect()).forEach(k=>localStorage.removeItem(k));Object.entries(current).forEach(([k,v])=>localStorage.setItem(k,v));throw e;}
       status('Ripristino completato. Ricarico la pagina per aggiornare i dati.');
