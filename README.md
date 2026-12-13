@@ -33,7 +33,7 @@ I file `api/coach.js` e `functions/api/coach.js` sono implementazioni serverless
 
 ## Persistenza dei dati
 
-Impostazioni, diario, chat, esercizi personalizzati e sedute vengono conservati nel `localStorage` del browser/dispositivo. Non sono sincronizzati automaticamente tra dispositivi. La cancellazione dei dati del browser può comportare la perdita dello storico: è quindi importante introdurre e verificare una funzione di esportazione/importazione prima di affidarsi all'app come unico archivio.
+Impostazioni, diario, chat, esercizi personalizzati e sedute vengono conservati nel `localStorage` del browser/dispositivo. Non sono sincronizzati automaticamente tra dispositivi. La cancellazione dei dati del browser può comportare la perdita dello storico: usa regolarmente la funzione di esportazione JSON e conserva una copia anche fuori dal dispositivo.
 
 ## Backup e ripristino
 
