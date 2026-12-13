@@ -17,7 +17,7 @@
   function validate(p){
     if(!p||p.format!==FORMAT||p.version!==VERSION||!p.data||typeof p.data!=='object'||Array.isArray(p.data))throw new Error('File non riconosciuto o versione non supportata.');
     const entries=Object.entries(p.data);if(!entries.length)throw new Error('Il file non contiene dati da ripristinare.');
-    for(const [k,v] of entries){if(!allowed(k)||typeof v!=='string')throw new Error('Il file contiene una voce non valida.');try{JSON.parse(v);}catch{throw new Error('Dati non validi nell’archivio '+k+'.');}}
+    for(const [k,v] of entries){if(!allowed(k)||typeof v!=='string')throw new Error('Il file contiene una voce non valida.');if(k!=='planner-coach-provider-v1'){try{JSON.parse(v);}catch{throw new Error('Dati non validi nell’archivio '+k+'.');}}}
     return Object.fromEntries(entries);
   }
   async function restore(file){
