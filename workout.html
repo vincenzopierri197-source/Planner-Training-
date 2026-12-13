@@ -31,6 +31,30 @@ nav[role="tablist"]{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
+
+
+/* Scheda esercizio: ogni controllo ha spazio e intestazione sempre leggibile */
+.exercise-entry{min-width:0;overflow:hidden;padding:14px}
+.exercise-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
+.exercise-title{min-width:0;overflow-wrap:anywhere}
+.remove-exercise{color:#fda4af;font-size:13px;padding:5px 7px;border:1px solid #713344;border-radius:8px;white-space:nowrap}
+.rest-field{display:block;width:100%;max-width:260px;margin-top:12px}
+.rest-field input{width:100%;min-width:0}
+.set-head,.setrow{display:grid;grid-template-columns:34px repeat(3,minmax(0,1fr)) 34px;gap:8px;align-items:center}
+.set-head span{text-align:center}
+.set-head span:first-child{text-align:left}
+.setrow input{width:100%;min-width:0;max-width:100%;height:42px;padding:8px 4px;text-align:center;font-size:15px}
+.setrow input:focus{outline:2px solid #a78bfa;outline-offset:1px}
+.set-number{text-align:center;font-size:14px;color:#aab7ca}
+.delete-set{width:32px;height:38px;border:1px solid #3a4960;border-radius:8px;color:#cbd5e1;font-size:20px;line-height:1}
+@media(max-width:640px){
+ .exercise-entry{padding:11px}
+ .set-head,.setrow{grid-template-columns:27px repeat(3,minmax(0,1fr)) 29px;gap:5px}
+ .setrow input{height:42px;padding:7px 2px;font-size:16px}
+ .delete-set{width:28px;height:38px}
+ .rest-field{max-width:none}
+}
+
 </style>
 </head>
 <body>
@@ -108,8 +132,8 @@ function addExercise(id){const ex=exercise(id);if(!ex||draft.some(x=>x.id===id))
 function renderDraft(){
  const root=$('workoutExercises');$('emptyWorkout').style.display=draft.length?'none':'block';
  root.querySelectorAll('.exercise-entry').forEach(x=>x.remove());
- draft.forEach((item,idx)=>{const ex=exercise(item.id);if(!ex)return;const card=document.createElement('article');card.className='exercise-entry rounded-xl border border-slate-700 bg-slate-950/40 p-3';card.innerHTML='<div class="flex justify-between gap-2 items-start"><div><h4 class="font-semibold">'+esc(ex.nome)+'</h4><p class="muted text-xs mt-1">'+esc(ex.gruppo)+' · '+esc(ex.attrezzatura)+'</p><label class="block text-xs muted mt-2">Recupero tra le serie (secondi)<input type="number" min="0" max="3600" step="15" class="field mt-1" data-rest-ex="'+idx+'" value="'+esc(item.restSeconds??120)+'"></label></div><button class="text-rose-300 text-sm" data-remove="'+idx+'" aria-label="Rimuovi esercizio">Rimuovi</button></div><div class="grid grid-cols-[32px_1fr_1fr_1fr_36px] gap-2 text-xs muted mt-3"><span>Serie</span><span>Kg</span><span>Reps</span><span>RIR</span><span></span></div><div class="space-y-2 mt-2">'+item.sets.map((s,j)=>'<div class="setrow"><span class="text-sm muted">'+(j+1)+'</span><input type="number" min="0" step="0.5" placeholder="kg" aria-label="Carico kg" data-ex="'+idx+'" data-set="'+j+'" data-field="kg" value="'+esc(s.kg)+'"><input type="number" min="0" step="1" placeholder="reps" aria-label="Ripetizioni" data-ex="'+idx+'" data-set="'+j+'" data-field="reps" value="'+esc(s.reps)+'"><input type="number" min="0" max="10" step="1" placeholder="RIR" aria-label="Ripetizioni in riserva" data-ex="'+idx+'" data-set="'+j+'" data-field="rir" value="'+esc(s.rir)+'"><button class="text-slate-400" data-delset="'+idx+'" data-set="'+j+'" aria-label="Elimina serie">×</button></div>').join('')+'</div><button class="text-xs text-violet-300 mt-3" data-addset="'+idx+'">+ Aggiungi serie</button>';
- root.appendChild(card);
+ draft.forEach((item,idx)=>{const ex=exercise(item.id);if(!ex)return;const card=document.createElement('article');card.className='exercise-entry rounded-xl border border-slate-700 bg-slate-950/40 p-3';card.innerHTML='<div class="exercise-head"><div class="exercise-title"><h4 class="font-semibold">'+esc(ex.nome)+'</h4><p class="muted text-xs mt-1">'+esc(ex.gruppo)+' · '+esc(ex.attrezzatura)+'</p></div><button class="remove-exercise" data-remove="'+idx+'">Rimuovi</button></div><label class="rest-field text-xs muted">Recupero tra le serie (secondi)<input type="number" min="0" max="3600" step="15" class="field mt-1" data-rest-ex="'+idx+'" value="'+esc(item.restSeconds??120)+'"></label><div class="set-head text-xs muted mt-3"><span>Serie</span><span>Kg</span><span>Reps</span><span>RIR</span><span></span></div><div class="space-y-2 mt-2">'+item.sets.map((s,j)=>'<div class="setrow"><span class="set-number">'+(j+1)+'</span><input type="number" min="0" step="0.5" placeholder="kg" aria-label="Carico kg" data-ex="'+idx+'" data-set="'+j+'" data-field="kg" value="'+esc(s.kg)+'"><input type="number" min="0" step="1" placeholder="reps" aria-label="Ripetizioni" data-ex="'+idx+'" data-set="'+j+'" data-field="reps" value="'+esc(s.reps)+'"><input type="number" min="0" max="10" step="1" placeholder="RIR" aria-label="Ripetizioni in riserva" data-ex="'+idx+'" data-set="'+j+'" data-field="rir" value="'+esc(s.rir)+'"><button class="delete-set" data-delset="'+idx+'" data-set="'+j+'" aria-label="Elimina serie">×</button></div>').join('')+'</div><button class="text-xs text-violet-300 mt-3" data-addset="'+idx+'">+ Aggiungi serie</button>';
+  root.appendChild(card);
  });
  root.querySelectorAll('[data-rest-ex]').forEach(i=>i.onchange=()=>{draft[+i.dataset.restEx].restSeconds=Math.max(0,Math.min(3600,Number(i.value)||0))});
  root.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{draft.splice(+b.dataset.remove,1);renderDraft()});
