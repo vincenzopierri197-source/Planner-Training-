@@ -17,11 +17,6 @@ self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
     await cache.addAll(APP_FILES);
-    try {
-      await cache.add(new Request('https://cdn.tailwindcss.com', { mode: 'no-cors' }));
-    } catch {
-      // The app shell must remain installable even when the optional CDN is unavailable.
-    }
     await self.skipWaiting();
   })());
 });
