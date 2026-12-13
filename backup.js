@@ -2,7 +2,7 @@
   'use strict';
   const FORMAT = 'planner-training-backup';
   const VERSION = 1;
-  const KEYS = ['planner-ibrido-settings-v2','planner-ibrido-log-v2','planner-ibrido-chat-v1','planner-custom-exercises-v1','planner-workout-log-v1','planner-exercise-plan-v1'];
+  const KEYS = ['planner-ibrido-settings-v2','planner-ibrido-log-v2','planner-ibrido-chat-v1','planner-custom-exercises-v1','planner-workout-log-v1','planner-week-exercises-v1'];
   const allowed = (key) => KEYS.includes(key) || /^planner-ibrido-v1-\d{4}-\d{2}-\d{2}$/.test(key);
   const make = (tag, attrs, value) => { const node=document.createElement(tag); Object.entries(attrs||{}).forEach(([k,v])=>node.setAttribute(k,v)); if(value) node.textContent=value; return node; };
   const collect = () => { const data={}; for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&allowed(k))data[k]=localStorage.getItem(k);} return data; };
