@@ -1,47 +1,44 @@
-# Planner atleta ibrido
+# Planner Training
 
-Applicazione statica con funzioni server su Cloudflare Pages.
+Planner Training è un'applicazione web statica in italiano, pubblicata tramite **GitHub Pages**. La build genera i file in `dist/` e il workflow GitHub Actions pubblica automaticamente il contenuto a ogni push su `main`.
 
-## Contenuti
+## Pubblicazione
 
-- `index.html`: planner, diario, checklist, chat e catalogo.
-- `exercises.js`: catalogo locale di 40 esercizi.
-- `functions/api/coach.js`: API Gemini eseguita come Pages Function.
-- `build.mjs`: copia i file statici in `dist/`.
-- `wrangler.toml`: configurazione Pages Functions e directory di output.
+- Hosting del frontend: GitHub Pages.
+- Build: `npm run build` (Node.js, script `build.mjs`).
+- Workflow: `.github/workflows/deploy-pages.yml`.
+- URL del sito: `https://vincenzopierri197-source.github.io/Planner-Training-/`.
 
-## Pubblicazione su Cloudflare Pages
+GitHub Pages serve esclusivamente contenuti statici: non esegue Node.js, API server-side o Pages Functions.
 
-1. Crea un progetto Pages collegato a questa repository GitHub.
-2. Imposta il comando di build su `npm run build` e la directory di output su `dist`. Il preset è `None`.
-3. In **Settings → Functions → Variables and Secrets**, aggiungi `GEMINI_API_KEY` come segreto. Configuralo sia per produzione sia per le anteprime se vuoi provare la chat nelle preview.
-4. Pubblica il progetto e usa il suo dominio `*.pages.dev` oppure collega il tuo dominio.
+## Funzionalità
 
-La funzione `/api/coach` condivide lo stesso dominio della pagina: non serve configurare CORS. La chiave resta nel runtime server e non viene inclusa nell’HTML o nei file pubblici.
+- `index.html`: planner settimanale, diario, checklist, chat AI e catalogo.
+- `workout.html`: Workout Studio, mappa muscolare, libreria, registro sedute, storico e progressi.
+- `exercises.js`: catalogo locale di 40 esercizi con ID, distretto, target, sinergisti, pattern, attrezzatura, curva di resistenza e ROM.
+- `anatomia-muscolare.webp`: asset anatomico.
+- `build.mjs`: copia gli asset statici in `dist/`.
 
-Google Search è disattivato per impostazione predefinita per mantenere compatibilità con il tier gratuito di Gemini 3.5 Flash-Lite. Se il tuo progetto Gemini ha un tier e una quota che supportano il grounding, imposta `GEMINI_ENABLE_GOOGLE_SEARCH=true` nelle variabili runtime di Cloudflare Pages e ridistribuisci. In modalità senza ricerca, l’assistente dichiara quando non può verificare informazioni aggiornate e non mostra fonti web.
+## PWA e uso offline
 
-GitHub Pages può continuare a pubblicare una copia statica del planner, ma non esegue Pages Functions. La chat Gemini funziona soltanto sull’hosting Cloudflare Pages configurato sopra.
+Il progetto include un manifest e un service worker. Dopo la prima visita online, le pagine e gli asset locali principali vengono memorizzati nella cache del browser e possono essere riaperti offline. L'installazione è disponibile dai browser compatibili su HTTPS. Gli aggiornamenti della cache vengono applicati tramite una nuova versione del service worker.
 
-## Dati e protezioni
+Le richieste a servizi esterni (per esempio Gemini, Groq e Tailwind CDN) richiedono comunque una connessione e non sono garantite offline.
 
-La chat invia a Gemini la domanda, fino a otto messaggi recenti e il contesto del planner (peso, altezza, obiettivi di proteine/acqua, attività e orari). Le richieste non vengono archiviate da Gemini (`store: false`). I dati del diario, delle impostazioni e della conversazione restano anche in `localStorage` nel browser.
+## Coach AI e chiavi API
 
-L’endpoint è pubblico: configura limiti di quota/spesa nel progetto Gemini e protezioni anti-abuso sul servizio. Non inserire dati identificativi o informazioni sanitarie sensibili nella chat.
+Su GitHub Pages non esiste un backend server-side. La chat attuale chiama direttamente Gemini o Groq dal browser usando una chiave API personale inserita dall'utente e conservata nel `localStorage` del dispositivo. La chiave non viene inclusa nei file del repository, ma resta accessibile al browser: usare chiavi dedicate, con restrizioni e limiti di spesa, e non usare dispositivi condivisi.
 
-## Catalogo
+I file `api/coach.js` e `functions/api/coach.js` sono implementazioni serverless alternative rispettivamente per ambienti compatibili con Vercel e Cloudflare Pages. **Non vengono eseguiti da GitHub Pages** e non fanno parte del percorso di pubblicazione GitHub Pages. Sono mantenuti nel repository per compatibilità e non devono essere considerati un backend attivo del sito GitHub Pages.
 
-Il database contiene 40 esercizi con nome italiano e internazionale, distretto, target, sinergisti, pattern, attrezzatura, curva di resistenza e ROM. Le assegnazioni del planner vengono salvate nel browser.
+## Persistenza dei dati
 
+Impostazioni, diario, chat, esercizi personalizzati e sedute vengono conservati nel `localStorage` del browser/dispositivo. Non sono sincronizzati automaticamente tra dispositivi. La cancellazione dei dati del browser può comportare la perdita dello storico: è quindi importante introdurre e verificare una funzione di esportazione/importazione prima di affidarsi all'app come unico archivio.
 
-## Workout Studio
+## Sviluppo locale
 
-La pagina `workout.html` aggiunge una sezione in stile diario fitness:
+```bash
+npm run build
+```
 
-- Mappa muscolare interattiva con vista frontale e posteriore.
-- Libreria collegata al catalogo `exercises.js`: seleziona un distretto e aggiungi gli esercizi alla seduta.
-- Registro delle sedute con serie, kg, ripetizioni e RIR.
-- Storico allenamenti, volume totale, carico massimo e confronto dei progressi per esercizio.
-- I dati del workout vengono conservati in `localStorage` nel browser e dispositivo correnti: non sono sincronizzati automaticamente tra dispositivi.
-
-Il collegamento a Workout Studio è disponibile dalla pagina principale. La build Cloudflare Pages copia anche `workout.html` nella cartella `dist`.
+Per testare il sito compilato, servire la cartella `dist/` tramite un server HTTP locale. Il service worker richiede un contesto sicuro (HTTPS o localhost).
