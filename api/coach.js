@@ -69,8 +69,8 @@ export default async function handler(req, res) {
     : 'La ricerca web non è attiva. Se la domanda riguarda norme o raccomandazioni aggiornate, dichiaralo chiaramente e non inventare fonti o URL.';
   const safeHistory = history
     .map(item => `${item?.role === 'user' ? 'Utente' : 'Assistente'}: ${String(item?.text || '').slice(0, 1200)}`)
-    .join('\\n');
-  const prompt = `Richiesta più recente dell'utente: ${body.message.trim()}\\n\\nConversazione recente:\\n${safeHistory}\\n\\nContesto attuale del planner (JSON):\\n${JSON.stringify(context).slice(0, 5000)}\\n\\nFornisci una risposta concisa in italiano. ${searchGuidance} Non formulare diagnosi né prescrivere terapie. Proponi cambi del planner solo se richiesti chiaramente e soltanto per attività e orari. Mantieni i dosaggi di integratori invariati e non proporre PRE prima della corsa o dopo le 17:00. Quando vuoi proporre un cambio, compilalo in changes; altrimenti usa un array vuoto.`;
+    .join('\n');
+  const prompt = `Richiesta più recente dell'utente: ${body.message.trim()}\n\nConversazione recente:\n${safeHistory}\n\nContesto attuale del planner (JSON):\n${JSON.stringify(context).slice(0, 5000)}\n\nFornisci una risposta concisa in italiano. ${searchGuidance} Non formulare diagnosi né prescrivere terapie. Proponi cambi del planner solo se richiesti chiaramente e soltanto per attività e orari. Mantieni i dosaggi di integratori invariati e non proporre PRE prima della corsa o dopo le 17:00. Quando vuoi proporre un cambio, compilalo in changes; altrimenti usa un array vuoto.`;
 
   const schema = {
     type: 'object',
@@ -172,7 +172,7 @@ export default async function handler(req, res) {
     const changes = Array.isArray(result.changes) ? result.changes.filter(change =>
       Number.isInteger(change.day) && change.day >= 0 && change.day <= 6 &&
       ['Palestra', 'Corsa', 'Riposo'].includes(change.activity) &&
-      (change.time === '-' || (typeof change.time === 'string' && /^([01]\\d|2[0-3]):[0-5]\\d$/.test(change.time)))
+      (change.time === '-' || (typeof change.time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(change.time)))
     ) : [];
 
     return send(res, 200, {
