@@ -178,5 +178,6 @@ function checkMix(){const a=[...document.querySelectorAll('.mixcheck:checked')].
 function checkCaffeine(){const v=document.getElementById('caffeineTime').value,r=document.getElementById('caffeineResult');if(!v){r.textContent='Inserisci un orario per controllare il cutoff.';r.className='mt-3 text-sm muted';return}const [h,m]=v.split(':').map(Number),late=h>17||(h===17&&m>0);r.textContent=late?'Dopo le 17:00: oltre il cutoff indicato nel piano. Evita il PRE.':'Entro le 17:00: rispetta il cutoff del piano. Non usare PRE prima della corsa.';r.className='mt-3 text-sm '+(late?'text-rose-300':'text-emerald-300')}
 init();
 </script>
+<script src="./backup.js" defer></script>
 <script src="./pwa-register.js" defer></script>
 </body></html>
