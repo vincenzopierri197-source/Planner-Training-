@@ -3,15 +3,15 @@ const DB=window.WORKOUT_EXERCISES||[];
 const CUSTOM_KEY='planner-custom-exercises-v1',KEY='planner-workout-log-v1';
 let customExercises=readCustomExercises(),sessions=readSessions(),draft=[];
 const $=id=>document.getElementById(id);
-function readCustomExercises(){try{const x=JSON.parse(localStorage.getItem(CUSTOM_KEY)||'[]');return Array.isArray(x)?x:[]}catch{return []}}
+function readCustomExercises(){try{const x=JSON.parse(PlannerStorage.get(CUSTOM_KEY)||'[]');return Array.isArray(x)?x:[]}catch{return []}}
 function allExercises(){return [...DB,...customExercises]}
-function saveCustomExercises(){localStorage.setItem(CUSTOM_KEY,JSON.stringify(customExercises))}
+function saveCustomExercises(){PlannerStorage.set(CUSTOM_KEY,JSON.stringify(customExercises))}
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
 $('sessionDate').value=today();
-function readSessions(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
-function persist(){localStorage.setItem(KEY,JSON.stringify(sessions))}
+function readSessions(){try{return JSON.parse(PlannerStorage.get(KEY)||'[]')}catch{return []}}
+function persist(){PlannerStorage.set(KEY,JSON.stringify(sessions))}
 function exercise(id){return allExercises().find(e=>e.id===id)}
 function switchTab(name){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id==='tab-'+name));document.querySelectorAll('.navbtn').forEach(x=>x.setAttribute('aria-selected',String(x.dataset.tab===name)));if(name==='progress')renderProgress();if(name==='history')renderHistory();if(name==='body')renderMuscle()}
 document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
@@ -22,17 +22,29 @@ function previousPerformance(id){
   .map(session=>({session,exercise:session.exercises.find(item=>item.id===id)}))
   .find(item=>item.exercise&&Array.isArray(item.exercise.sets)&&item.exercise.sets.some(set=>Number(set.kg)>0&&Number(set.reps)>0))||null;
 }
+function targetRepRange(ex){
+ const raw=String(ex?.defaultReps||ex?.repRange||'8-12');
+ const values=raw.match(/\\d+/g)?.map(Number)||[];
+ const low=values.length?values[0]:8,high=values.length>1?values[1]:(values.length===1?values[0]:12);
+ return {low:Math.min(low,high),high:Math.max(low,high),label:values.length>1?raw:'8–12 (range guida)'};
+}
 function progressionPanel(item,idx){
  const previous=previousPerformance(item.id);
- if(!previous)return '<div class="mt-3 rounded-lg border border-slate-700 bg-slate-900/70 p-3 text-xs muted">Prima registrazione: completa le serie e salva la seduta. Da quel momento troverai qui un suggerimento basato sul tuo storico.</div>';
+ if(!previous)return '<div class="mt-3 rounded-lg border border-slate-700 bg-slate-900/70 p-3 text-xs muted">Prima registrazione: completa le serie e salva la seduta. Da quel momento troverai qui un suggerimento basato sullo storico.</div>';
  const sets=previous.exercise.sets.filter(set=>Number(set.kg)>0&&Number(set.reps)>0);
  const rirKnown=sets.length>0&&sets.every(set=>set.rir!==null&&set.rir!==undefined&&set.rir!=='');
+ const ex=exercise(item.id),range=targetRepRange(ex);
  let advice='';
- if(!rirKnown) advice='RIR non disponibile nell’ultima seduta. Ripeti carico e ripetizioni precedenti, poi registra il RIR per rendere il suggerimento più preciso.';
- else if(sets.every(set=>Number(set.rir)>=2)) advice='Hai mantenuto almeno 2 ripetizioni in riserva in tutte le serie: prova ad aggiungere 1 ripetizione per serie, mantenendo lo stesso carico e una tecnica pulita.';
- else advice='Almeno una serie è arrivata a RIR 0–1: consolida la prestazione mantenendo il carico. Non aumentare il peso in questa seduta.';
+ if(!rirKnown) advice='RIR non disponibile nell’ultima seduta. Ripeti carico e ripetizioni precedenti e registra il RIR per rendere la progressione più precisa.';
+ else if(sets.some(set=>Number(set.rir)<2)) advice='Almeno una serie è arrivata a RIR 0–1: consolida carico e ripetizioni. Non aumentare il peso in questa seduta.';
+ else if(sets.every(set=>Number(set.reps)>=range.high)){
+  const step=String(ex?.pattern||'').toLowerCase()==='isolation'?1.25:2.5;
+  const previousLoad=Math.max(...sets.map(set=>Number(set.kg)));
+  advice='Hai raggiunto il limite alto ('+range.high+' ripetizioni) in tutte le serie con almeno 2 RIR: puoi provare +'+step.toLocaleString('it-IT')+' kg (da '+previousLoad.toLocaleString('it-IT')+' a '+(previousLoad+step).toLocaleString('it-IT')+' kg), mantenendo le ripetizioni nel range e verificando tecnica e disponibilità dei microcarichi.';
+ }else if(sets.every(set=>Number(set.reps)<range.high)) advice='Hai almeno 2 RIR in tutte le serie ma non hai ancora raggiunto il limite alto del range ('+range.low+'–'+range.high+'): prova ad aggiungere 1 ripetizione per serie, senza aumentare il carico.';
+ else advice='Prestazione non uniforme rispetto al range '+range.low+'–'+range.high+'. Mantieni il carico e consolida le serie prima di aumentarlo.';
  const summary=sets.map(set=>Number(set.kg)+' kg × '+Number(set.reps)+(set.rir===null||set.rir===undefined?'':' · RIR '+Number(set.rir))).join(' / ');
- return '<div class="mt-3 rounded-lg border border-violet-400/30 bg-violet-950/25 p-3"><p class="text-[11px] uppercase tracking-wide text-violet-200 font-semibold">Progressione · ultima seduta '+esc(previous.session.date||'data n/d')+'</p><p class="text-xs muted mt-1">Serie: '+esc(summary)+'</p><p class="text-sm mt-2">'+esc(advice)+'</p><button type="button" class="text-xs text-violet-300 underline mt-2" data-repeat-last="'+idx+'">Riprendi ultima prestazione</button></div>';
+ return '<div class="mt-3 rounded-lg border border-violet-400/30 bg-violet-950/25 p-3"><p class="text-[11px] uppercase tracking-wide text-violet-200 font-semibold">Progressione · ultima seduta '+esc(previous.session.date||'data n/d')+'</p><p class="text-xs muted mt-1">Serie: '+esc(summary)+'</p><p class="text-xs muted mt-1">Range di riferimento: '+esc(range.label)+'</p><p class="text-sm mt-2">'+esc(advice)+'</p><button type="button" class="text-xs text-violet-300 underline mt-2" data-repeat-last="'+idx+'">Riprendi ultima prestazione</button></div>';
 }
 function recommendedRest(ex){
  const pattern=String(ex?.pattern||'').toLocaleLowerCase('it');
@@ -171,6 +183,15 @@ function renderWeeklyVolume(){
  const patternRows=['Push','Pull','Squat','Hinge'].map(name=>[name,current.patterns[name]||0]);
  const curveRows=Object.entries(current.curves).sort((a,b)=>b[1]-a[1]);
  $('weeklyPatternSummary').innerHTML='<div><p class="muted text-xs mb-2">Pattern di movimento · serie</p>'+patternRows.map(([name,value])=>'<div class="flex justify-between gap-3 text-sm py-1"><span>'+name+'</span><b class="stat">'+value+'</b></div>').join('')+'</div><div class="border-t border-slate-700 pt-3"><p class="muted text-xs mb-2">Curve di resistenza · serie</p>'+(curveRows.length?curveRows.map(([name,value])=>'<div class="flex justify-between gap-3 text-sm py-1"><span>'+esc(name)+'</span><b class="stat">'+value+'</b></div>').join(''):'<p class="muted text-sm">Nessun dato disponibile.</p>')+'</div>';
+  const balance=(a,b,label)=>{
+   const av=current.patterns[a]||0,bv=current.patterns[b]||0;
+   if(!av&&!bv)return '<p class="muted text-xs">'+label+': dati insufficienti.</p>';
+   if(!av||!bv)return '<p class="text-amber-300 text-xs">'+label+': manca una delle due componenti nel periodo registrato ('+a+' '+av+' · '+b+' '+bv+'). Verifica se è una scelta programmata.</p>';
+   const ratio=Math.max(av,bv)/Math.min(av,bv);
+   return ratio>=1.5?'<p class="text-amber-300 text-xs">'+label+': distribuzione da monitorare ('+a+' '+av+' · '+b+' '+bv+'). Rapporto '+ratio.toFixed(1)+' : 1.</p>':'<p class="text-emerald-300 text-xs">'+label+': distribuzione relativamente vicina ('+a+' '+av+' · '+b+' '+bv+').</p>';
+  };
+  $('weeklyPatternSummary').insertAdjacentHTML('beforeend','<div class="border-t border-slate-700 pt-3 space-y-2"><p class="muted text-xs">Controlli orientativi · ultimi 7 giorni</p>'+balance('Push','Pull','Spinta / trazione')+balance('Squat','Hinge','Dominanza ginocchio / anca')+'<p class="muted text-xs">Confronti descrittivi delle sole serie registrate, non target universali. Le etichette delle curve non indicano da sole se lo stimolo avviene in allungamento o accorciamento: servono dati biomeccanici più specifici.</p></div>');
+
 }
 function renderProgress(){renderWeeklyVolume();const ids=[...new Set(sessions.flatMap(s=>s.exercises.map(e=>e.id)))];const sel=$('progressExercise');const old=sel.value;sel.innerHTML=ids.length?ids.map(id=>'<option value="'+esc(id)+'">'+esc(exercise(id)?.nome||id)+'</option>').join(''):'<option value="">Registra una seduta per iniziare</option>';if(ids.includes(old))sel.value=old;sel.onchange=drawProgress;drawProgress();const prs=ids.map(id=>({id,best:Math.max(0,...allSets(id).map(s=>Number(s.kg)||0))})).sort((a,b)=>b.best-a.best);$('prList').innerHTML=prs.length?prs.map(p=>'<div class="flex justify-between border-b border-slate-700 py-2 text-sm"><span>'+esc(exercise(p.id)?.nome||p.id)+'</span><b class="stat">'+p.best+' kg</b></div>').join(''):'<p class="muted text-sm">I tuoi PR appariranno dopo la prima seduta.</p>'}
 function drawProgress(){const id=$('progressExercise').value;if(!id){$('bestLoad').textContent='—';$('progressChart').innerHTML='<p class="muted text-sm">Nessun dato ancora disponibile.</p>';$('progressTable').innerHTML='';return}const sets=allSets(id);const best=Math.max(0,...sets.map(s=>Number(s.kg)||0));$('bestLoad').textContent=best+' kg';const byDate={};sets.forEach(s=>{byDate[s.date]??={best:0,volume:0};byDate[s.date].best=Math.max(byDate[s.date].best,Number(s.kg));byDate[s.date].volume+=Number(s.kg)*Number(s.reps)});const rows=Object.entries(byDate).sort((a,b)=>a[0].localeCompare(b[0]));const max=Math.max(1,...rows.map(r=>r[1].best));$('progressChart').innerHTML=rows.length?'<div class="flex items-end gap-2 h-40 border-b border-slate-600 px-2">'+rows.map(([date,v])=>'<div class="flex-1 flex flex-col items-center justify-end h-full gap-1"><span class="text-xs stat">'+v.best+' kg</span><div class="w-full max-w-16 rounded-t-md bg-violet-500/80" style="height:'+Math.max(5,v.best/max*100)+'%"></div><span class="muted text-[10px]">'+esc(date.slice(5))+'</span></div>').join('')+'</div><p class="muted text-xs mt-2">Carico massimo per seduta · kg</p>':'<p class="muted text-sm">Non ci sono ancora serie valide per questo esercizio.</p>';$('progressTable').innerHTML=rows.length?'<div class="overflow-x-auto"><table class="w-full text-sm"><thead class="muted"><tr><th class="text-left py-2">Data</th><th class="text-right">Carico max</th><th class="text-right">Volume</th></tr></thead><tbody>'+rows.map(([d,v])=>'<tr class="border-t border-slate-700"><td class="py-2">'+esc(d)+'</td><td class="text-right stat">'+v.best+' kg</td><td class="text-right stat">'+Math.round(v.volume)+' kg</td></tr>').join('')+'</tbody></table></div>':''}
