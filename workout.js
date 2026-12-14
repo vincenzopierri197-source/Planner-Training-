@@ -3,15 +3,15 @@ const DB=window.WORKOUT_EXERCISES||[];
 const CUSTOM_KEY='planner-custom-exercises-v1',KEY='planner-workout-log-v1';
 let customExercises=readCustomExercises(),sessions=readSessions(),draft=[];
 const $=id=>document.getElementById(id);
-function readCustomExercises(){try{const x=JSON.parse(localStorage.getItem(CUSTOM_KEY)||'[]');return Array.isArray(x)?x:[]}catch{return []}}
+function readCustomExercises(){try{const x=JSON.parse(PlannerStorage.get(CUSTOM_KEY)||'[]');return Array.isArray(x)?x:[]}catch{return []}}
 function allExercises(){return [...DB,...customExercises]}
-function saveCustomExercises(){localStorage.setItem(CUSTOM_KEY,JSON.stringify(customExercises))}
+function saveCustomExercises(){PlannerStorage.set(CUSTOM_KEY,JSON.stringify(customExercises))}
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
 $('sessionDate').value=today();
-function readSessions(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
-function persist(){localStorage.setItem(KEY,JSON.stringify(sessions))}
+function readSessions(){try{return JSON.parse(PlannerStorage.get(KEY)||'[]')}catch{return []}}
+function persist(){PlannerStorage.set(KEY,JSON.stringify(sessions))}
 function exercise(id){return allExercises().find(e=>e.id===id)}
 function switchTab(name){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id==='tab-'+name));document.querySelectorAll('.navbtn').forEach(x=>x.setAttribute('aria-selected',String(x.dataset.tab===name)));if(name==='progress')renderProgress();if(name==='history')renderHistory();if(name==='body')renderMuscle()}
 document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
