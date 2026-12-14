@@ -1,12 +1,13 @@
 'use strict';
 
 const CACHE_PREFIX = 'planner-training-shell-';
-const CACHE_NAME = `${CACHE_PREFIX}v8`;
+const CACHE_NAME = `${CACHE_PREFIX}v9`;
 const APP_FILES = [
   './',
   './index.html',
   './app.css',
   './app.js',
+  './storage.js',
   './workout.css',
   './workout.js',
   './workout.html',
