@@ -73,8 +73,8 @@ function curveFamily(value){const x=String(value||'').toLocaleLowerCase('it');if
 function substitutionCandidates(id){
  const source=exercise(id);if(!source?.pattern)return [];
  const sourceCurve=curveFamily(source.curva),sourceTarget=String(source.target||'').toLocaleLowerCase('it').split(/[(/,;]/)[0].trim();
- return allExercises().filter(candidate=>candidate.id!==id&&!draft.some(item=>item.id===candidate.id)&&String(candidate.pattern||'').toLocaleLowerCase('it')===String(source.pattern).toLocaleLowerCase('it'))
- .map(candidate=>{const sameGroup=candidate.gruppo===source.gruppo,sameCurve=curveFamily(candidate.curva)===sourceCurve,targetMatch=sourceTarget&&String(candidate.target||'').toLocaleLowerCase('it').includes(sourceTarget);return {...candidate,score:(sameCurve?5:0)+(sameGroup?4:0)+(targetMatch?3:0),sameCurve,sameGroup}})
+ return allExercises().filter(candidate=>candidate.id!==id&&!draft.some(item=>item.id===candidate.id)&&String(candidate.pattern||'').toLocaleLowerCase('it')===String(source.pattern).toLocaleLowerCase('it')&&curveFamily(candidate.curva)===sourceCurve)
+ .map(candidate=>{const sameGroup=candidate.gruppo===source.gruppo,targetMatch=sourceTarget&&String(candidate.target||'').toLocaleLowerCase('it').includes(sourceTarget);return {...candidate,score:(sameGroup?4:0)+(targetMatch?3:0),sameCurve:true,sameGroup}})
  .sort((a,b)=>b.score-a.score||a.nome.localeCompare(b.nome,'it')).slice(0,4);
 }
 function showSubstitutes(idx){
