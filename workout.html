@@ -129,11 +129,35 @@ function switchTab(name){document.querySelectorAll('.tab').forEach(x=>x.classLis
 document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 $('openBody').onclick=()=>switchTab('body');
 function addExercise(id){const ex=exercise(id);if(!ex||draft.some(x=>x.id===id))return;const count=Number(ex.defaultSets)||3;draft.push({id,restSeconds:Number(ex.restSeconds)||120,sets:Array.from({length:Math.max(1,Math.min(20,count))},()=>({kg:'',reps:'',rir:''}))});renderDraft();$('saveMessage').textContent='Esercizio aggiunto alla seduta.'}
+function previousPerformance(id){
+ return [...sessions].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(Number(b.id)||0)-(Number(a.id)||0))
+  .map(session=>({session,exercise:session.exercises.find(item=>item.id===id)}))
+  .find(item=>item.exercise&&Array.isArray(item.exercise.sets)&&item.exercise.sets.some(set=>Number(set.kg)>0&&Number(set.reps)>0))||null;
+}
+function progressionPanel(item,idx){
+ const previous=previousPerformance(item.id);
+ if(!previous)return '<div class="mt-3 rounded-lg border border-slate-700 bg-slate-900/70 p-3 text-xs muted">Prima registrazione: completa le serie e salva la seduta. Da quel momento troverai qui un suggerimento basato sul tuo storico.</div>';
+ const sets=previous.exercise.sets.filter(set=>Number(set.kg)>0&&Number(set.reps)>0);
+ const rirKnown=sets.length>0&&sets.every(set=>set.rir!==null&&set.rir!==undefined&&set.rir!=='');
+ let advice='';
+ if(!rirKnown) advice='RIR non disponibile nell’ultima seduta. Ripeti carico e ripetizioni precedenti, poi registra il RIR per rendere il suggerimento più preciso.';
+ else if(sets.every(set=>Number(set.rir)>=2)) advice='Hai mantenuto almeno 2 ripetizioni in riserva in tutte le serie: prova ad aggiungere 1 ripetizione per serie, mantenendo lo stesso carico e una tecnica pulita.';
+ else advice='Almeno una serie è arrivata a RIR 0–1: consolida la prestazione mantenendo il carico. Non aumentare il peso in questa seduta.';
+ const summary=sets.map(set=>Number(set.kg)+' kg × '+Number(set.reps)+(set.rir===null||set.rir===undefined?'':' · RIR '+Number(set.rir))).join(' / ');
+ return '<div class="mt-3 rounded-lg border border-violet-400/30 bg-violet-950/25 p-3"><p class="text-[11px] uppercase tracking-wide text-violet-200 font-semibold">Progressione · ultima seduta '+esc(previous.session.date||'data n/d')+'</p><p class="text-xs muted mt-1">Serie: '+esc(summary)+'</p><p class="text-sm mt-2">'+esc(advice)+'</p><button type="button" class="text-xs text-violet-300 underline mt-2" data-repeat-last="'+idx+'">Riprendi ultima prestazione</button></div>';
+}
 function renderDraft(){
  const root=$('workoutExercises');$('emptyWorkout').style.display=draft.length?'none':'block';
  root.querySelectorAll('.exercise-entry').forEach(x=>x.remove());
- draft.forEach((item,idx)=>{const ex=exercise(item.id);if(!ex)return;const card=document.createElement('article');card.className='exercise-entry rounded-xl border border-slate-700 bg-slate-950/40 p-3';card.innerHTML='<div class="exercise-head"><div class="exercise-title"><h4 class="font-semibold">'+esc(ex.nome)+'</h4><p class="muted text-xs mt-1">'+esc(ex.gruppo)+' · '+esc(ex.attrezzatura)+'</p></div><button class="remove-exercise" data-remove="'+idx+'">Rimuovi</button></div><label class="rest-field text-xs muted">Recupero tra le serie (secondi)<input type="number" min="0" max="3600" step="15" class="field mt-1" data-rest-ex="'+idx+'" value="'+esc(item.restSeconds??120)+'"></label><div class="set-head text-xs muted mt-3"><span>Serie</span><span>Kg</span><span>Reps</span><span>RIR</span><span></span></div><div class="space-y-2 mt-2">'+item.sets.map((s,j)=>'<div class="setrow"><span class="set-number">'+(j+1)+'</span><input type="number" min="0" step="0.5" placeholder="kg" aria-label="Carico kg" data-ex="'+idx+'" data-set="'+j+'" data-field="kg" value="'+esc(s.kg)+'"><input type="number" min="0" step="1" placeholder="reps" aria-label="Ripetizioni" data-ex="'+idx+'" data-set="'+j+'" data-field="reps" value="'+esc(s.reps)+'"><input type="number" min="0" max="10" step="1" placeholder="RIR" aria-label="Ripetizioni in riserva" data-ex="'+idx+'" data-set="'+j+'" data-field="rir" value="'+esc(s.rir)+'"><button class="delete-set" data-delset="'+idx+'" data-set="'+j+'" aria-label="Elimina serie">×</button></div>').join('')+'</div><button class="text-xs text-violet-300 mt-3" data-addset="'+idx+'">+ Aggiungi serie</button>';
+ draft.forEach((item,idx)=>{const ex=exercise(item.id);if(!ex)return;const card=document.createElement('article');card.className='exercise-entry rounded-xl border border-slate-700 bg-slate-950/40 p-3';card.innerHTML='<div class="exercise-head"><div class="exercise-title"><h4 class="font-semibold">'+esc(ex.nome)+'</h4><p class="muted text-xs mt-1">'+esc(ex.gruppo)+' · '+esc(ex.attrezzatura)+'</p></div><button class="remove-exercise" data-remove="'+idx+'">Rimuovi</button></div>'+progressionPanel(item,idx)+'<label class="rest-field text-xs muted">Recupero tra le serie (secondi)<input type="number" min="0" max="3600" step="15" class="field mt-1" data-rest-ex="'+idx+'" value="'+esc(item.restSeconds??120)+'"></label><div class="set-head text-xs muted mt-3"><span>Serie</span><span>Kg</span><span>Reps</span><span>RIR</span><span></span></div><div class="space-y-2 mt-2">'+item.sets.map((s,j)=>'<div class="setrow"><span class="set-number">'+(j+1)+'</span><input type="number" min="0" step="0.5" placeholder="kg" aria-label="Carico kg" data-ex="'+idx+'" data-set="'+j+'" data-field="kg" value="'+esc(s.kg)+'"><input type="number" min="0" step="1" placeholder="reps" aria-label="Ripetizioni" data-ex="'+idx+'" data-set="'+j+'" data-field="reps" value="'+esc(s.reps)+'"><input type="number" min="0" max="10" step="1" placeholder="RIR" aria-label="Ripetizioni in riserva" data-ex="'+idx+'" data-set="'+j+'" data-field="rir" value="'+esc(s.rir)+'"><button class="delete-set" data-delset="'+idx+'" data-set="'+j+'" aria-label="Elimina serie">×</button></div>').join('')+'</div><button class="text-xs text-violet-300 mt-3" data-addset="'+idx+'">+ Aggiungi serie</button>';
   root.appendChild(card);
+ });
+ root.querySelectorAll('[data-repeat-last]').forEach(b=>b.onclick=()=>{
+  const idx=Number(b.dataset.repeatLast),previous=draft[idx]&&previousPerformance(draft[idx].id);
+  if(!previous)return;
+  draft[idx].sets=previous.exercise.sets.filter(set=>Number(set.kg)>0&&Number(set.reps)>0).map(set=>({kg:String(set.kg),reps:String(set.reps),rir:set.rir===null||set.rir===undefined?'':String(set.rir)}));
+  draft[idx].restSeconds=Number(previous.exercise.restSeconds??draft[idx].restSeconds)||0;
+  renderDraft();$('saveMessage').textContent='Ultima prestazione caricata: controlla i valori e adattali se necessario.';
  });
  root.querySelectorAll('[data-rest-ex]').forEach(i=>i.onchange=()=>{draft[+i.dataset.restEx].restSeconds=Math.max(0,Math.min(3600,Number(i.value)||0))});
  root.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{draft.splice(+b.dataset.remove,1);renderDraft()});
