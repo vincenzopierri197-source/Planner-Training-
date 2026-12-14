@@ -5,6 +5,10 @@ const CACHE_NAME = `${CACHE_PREFIX}v7`;
 const APP_FILES = [
   './',
   './index.html',
+  './app.css',
+  './app.js',
+  './workout.css',
+  './workout.js',
   './workout.html',
   './exercises.js',
   './anatomia-muscolare.webp',
