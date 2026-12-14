@@ -25,7 +25,7 @@ function previousPerformance(id){
 function targetRepRange(ex){
  const raw=String(ex?.defaultReps||ex?.repRange||'8-12');
  const values=raw.match(/\\d+/g)?.map(Number)||[];
- const low=values.length?values[0]:8,high=values.length>1?values[1]:12;
+ const low=values.length?values[0]:8,high=values.length>1?values[1]:(values.length===1?values[0]:12);
  return {low:Math.min(low,high),high:Math.max(low,high),label:values.length>1?raw:'8–12 (range guida)'};
 }
 function progressionPanel(item,idx){
