@@ -71,7 +71,7 @@ function startRestTimer(idx){
 function resetRestTimer(idx){if(restTimer.idx===idx){stopRestTimer();restTimer.remaining=Number(draft[idx]?.restSeconds)||recommendedRest(exercise(draft[idx]?.id));paintRestTimer()}}
 function curveFamily(value){const x=String(value||'').toLocaleLowerCase('it');if(x.includes('campana'))return 'campana';if(x.includes('ascendente'))return 'ascendente';if(x.includes('discendente'))return 'discendente';if(x.includes('isometrica'))return 'isometrica';return x}
 function substitutionCandidates(id){
- const source=exercise(id);if(!source?.pattern)return [];
+ const source=exercise(id);if(!source?.pattern||String(source.pattern).toLocaleLowerCase('it')==='custom')return [];
  const sourceCurve=curveFamily(source.curva),sourceTarget=String(source.target||'').toLocaleLowerCase('it').split(/[(/,;]/)[0].trim();
  return allExercises().filter(candidate=>candidate.id!==id&&!draft.some(item=>item.id===candidate.id)&&String(candidate.pattern||'').toLocaleLowerCase('it')===String(source.pattern).toLocaleLowerCase('it')&&curveFamily(candidate.curva)===sourceCurve)
  .map(candidate=>{const sameGroup=candidate.gruppo===source.gruppo,targetMatch=sourceTarget&&String(candidate.target||'').toLocaleLowerCase('it').includes(sourceTarget);return {...candidate,score:(sameGroup?4:0)+(targetMatch?3:0),sameCurve:true,sameGroup}})
