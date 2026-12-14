@@ -1,7 +1,7 @@
 'use strict';
 
 const CACHE_PREFIX = 'planner-training-shell-';
-const CACHE_NAME = `${CACHE_PREFIX}v4`;
+const CACHE_NAME = `${CACHE_PREFIX}v5`;
 const APP_FILES = [
   './',
   './index.html',
