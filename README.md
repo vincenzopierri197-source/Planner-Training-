@@ -13,12 +13,12 @@ GitHub Pages serve esclusivamente contenuti statici: non esegue Node.js, API ser
 
 ## Funzionalità
 
-- `index.html` + `app.css` + `app.js`: planner settimanale, diario, checklist, chat AI e catalogo; struttura separata tra markup, stili e logica.
-- `workout.html` + `workout.css` + `workout.js`: Workout Studio, mappa muscolare, libreria, registro sedute, storico e progressi con suggerimenti di progressione basati su carico, ripetizioni e RIR dell’ultima seduta. La sezione Progressi include il riepilogo delle serie settimanali per distretto, separando attribuzione primaria e sinergica, oltre alla distribuzione dei pattern e delle curve di resistenza. Durante la seduta sono disponibili sostituzioni filtrate per pattern motorio e ordinate per somiglianza della curva di resistenza, oltre a un timer di recupero con tempi suggeriti in base al tipo di esercizio, modifica manuale, avviso sonoro e vibrazione (se supportati dal dispositivo).
+- `index.html` + `app.css` + `app.js` + `storage.js`: planner settimanale, diario, checklist, chat AI e catalogo; markup, stili, logica e accesso sicuro allo storage sono separati.
+- `workout.html` + `workout.css` + `workout.js`: Workout Studio, mappa muscolare, libreria, registro sedute, storico e progressi con suggerimenti di progressione basati su carico, ripetizioni, range guida e RIR dell’ultima seduta; quando tutte le serie raggiungono il limite alto con almeno 2 RIR, propone un incremento indicativo del carico (+1,25 kg per isolamento, +2,5 kg per gli altri pattern). La sezione Progressi include il riepilogo delle serie settimanali per distretto, separando attribuzione primaria e sinergica, oltre alla distribuzione dei pattern e delle curve di resistenza, con avvisi orientativi per eventuali differenze marcate tra Push/Pull e Squat/Hinge. Durante la seduta sono disponibili sostituzioni filtrate per pattern motorio e ordinate per somiglianza della curva di resistenza, oltre a un timer di recupero con tempi suggeriti in base al tipo di esercizio, modifica manuale, avviso sonoro e vibrazione (se supportati dal dispositivo).
 - `backup.js`: esportazione e ripristino locale dei dati in formato JSON, senza includere le chiavi API.
 - `exercises.js`: catalogo locale di 40 esercizi con ID, distretto, target, sinergisti, pattern, attrezzatura, curva di resistenza e ROM.
 - `anatomia-muscolare.webp`: asset anatomico.
-- `build.mjs`: copia HTML, CSS, JavaScript e gli altri asset statici in `dist/`.
+- `coach-core.js`: prompt, schema di risposta, istruzioni di sistema e modello AI condivisi dai due adattatori serverless.\n- `build.mjs`: copia HTML, CSS, JavaScript e gli altri asset statici in `dist/`.
 
 ## PWA e uso offline
 
@@ -30,7 +30,7 @@ Le richieste a servizi esterni (per esempio Gemini, Groq e Tailwind CDN) richied
 
 Su GitHub Pages non esiste un backend server-side. La chat attuale chiama direttamente Gemini o Groq dal browser usando una chiave API personale inserita dall'utente e conservata nel `localStorage` del dispositivo. La chiave non viene inclusa nei file del repository, ma resta accessibile al browser: usare chiavi dedicate, con restrizioni e limiti di spesa, e non usare dispositivi condivisi.
 
-I file `api/coach.js` e `functions/api/coach.js` sono implementazioni serverless alternative rispettivamente per ambienti compatibili con Vercel e Cloudflare Pages. **Non vengono eseguiti da GitHub Pages** e non fanno parte del percorso di pubblicazione GitHub Pages. Sono mantenuti nel repository per compatibilità e non devono essere considerati un backend attivo del sito GitHub Pages.
+I file `api/coach.js` e `functions/api/coach.js` sono adattatori serverless alternativi rispettivamente per ambienti compatibili con Vercel e Cloudflare Pages. Condividono ora modello, prompt, schema e istruzioni in `coach-core.js`, evitando divergenze nelle regole del coach. **Non vengono eseguiti da GitHub Pages** e non fanno parte del percorso di pubblicazione GitHub Pages.
 
 ## Persistenza dei dati
 
