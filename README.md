@@ -15,6 +15,7 @@ GitHub Pages serve esclusivamente contenuti statici: non esegue Node.js, API ser
 
 - `index.html`: planner settimanale, diario, checklist, chat AI e catalogo.
 - `workout.html`: Workout Studio, mappa muscolare, libreria, registro sedute, storico e progressi.
+- `backup.js`: esportazione e ripristino locale dei dati in formato JSON, senza includere le chiavi API.
 - `exercises.js`: catalogo locale di 40 esercizi con ID, distretto, target, sinergisti, pattern, attrezzatura, curva di resistenza e ROM.
 - `anatomia-muscolare.webp`: asset anatomico.
 - `build.mjs`: copia gli asset statici in `dist/`.
