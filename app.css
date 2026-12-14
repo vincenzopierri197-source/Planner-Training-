@@ -1,0 +1,21 @@
+:root{color-scheme:dark}body{font-family:Inter,ui-sans-serif,system-ui;background:#0b1020;color:#e5e7eb}.card{background:linear-gradient(145deg,#151d31,#111827);border:1px solid #273449;border-radius:1rem}.muted{color:#9ca3af}.pill{border:1px solid #334155;border-radius:999px;padding:.25rem .65rem;font-size:.75rem}.daybtn[aria-pressed=true]{background:#7c3aed;border-color:#a78bfa;color:white}.checkrow{border-bottom:1px solid #263247}.checkrow:last-child{border:0}input[type=checkbox]{accent-color:#8b5cf6;width:1.1rem;height:1.1rem}.focus-ring:focus{outline:2px solid #a78bfa;outline-offset:2px}
+
+
+/* Layout robusto: evita che sezioni e controlli escano dallo schermo */
+*,*::before,*::after{box-sizing:border-box}
+html{width:100%;min-width:320px;overflow-x:hidden;scroll-behavior:smooth}
+body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
+img,svg,video,canvas{max-width:100%}
+main,header,section,article,footer,nav,form,fieldset{min-width:0;max-width:100%}
+.grid,.flex{min-width:0}
+.grid>* ,.flex>*{min-width:0}
+input,select,textarea,button{max-width:100%;font:inherit}
+input,select,textarea{min-width:0}
+pre,code{white-space:pre-wrap;overflow-wrap:anywhere}
+a, p, h1, h2, h3, label,span{overflow-wrap:anywhere}
+@media(max-width:640px){
+  .max-w-7xl{width:100%;max-width:100%}
+  button{touch-action:manipulation}
+  input,select,textarea{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}

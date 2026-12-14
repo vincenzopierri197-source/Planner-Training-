@@ -13,18 +13,18 @@ GitHub Pages serve esclusivamente contenuti statici: non esegue Node.js, API ser
 
 ## Funzionalità
 
-- `index.html`: planner settimanale, diario, checklist, chat AI e catalogo.
-- `workout.html`: Workout Studio, mappa muscolare, libreria, registro sedute, storico e progressi con suggerimenti di progressione basati su carico, ripetizioni e RIR dell’ultima seduta. La sezione Progressi include il riepilogo delle serie settimanali per distretto, separando attribuzione primaria e sinergica, oltre alla distribuzione dei pattern e delle curve di resistenza.
+- `index.html` + `app.css` + `app.js`: planner settimanale, diario, checklist, chat AI e catalogo; struttura separata tra markup, stili e logica.
+- `workout.html` + `workout.css` + `workout.js`: Workout Studio, mappa muscolare, libreria, registro sedute, storico e progressi con suggerimenti di progressione basati su carico, ripetizioni e RIR dell’ultima seduta. La sezione Progressi include il riepilogo delle serie settimanali per distretto, separando attribuzione primaria e sinergica, oltre alla distribuzione dei pattern e delle curve di resistenza. Durante la seduta sono disponibili sostituzioni filtrate per pattern motorio e ordinate per somiglianza della curva di resistenza, oltre a un timer di recupero con tempi suggeriti in base al tipo di esercizio, modifica manuale, avviso sonoro e vibrazione (se supportati dal dispositivo).
 - `backup.js`: esportazione e ripristino locale dei dati in formato JSON, senza includere le chiavi API.
 - `exercises.js`: catalogo locale di 40 esercizi con ID, distretto, target, sinergisti, pattern, attrezzatura, curva di resistenza e ROM.
 - `anatomia-muscolare.webp`: asset anatomico.
-- `build.mjs`: copia gli asset statici in `dist/`.
+- `build.mjs`: copia HTML, CSS, JavaScript e gli altri asset statici in `dist/`.
 
 ## PWA e uso offline
 
 Il progetto include un manifest e un service worker. Dopo la prima visita online, le pagine e gli asset locali principali vengono memorizzati nella cache del browser e possono essere riaperti offline. L'installazione è disponibile dai browser compatibili su HTTPS. Gli aggiornamenti della cache vengono applicati tramite una nuova versione del service worker.
 
-Le richieste a servizi esterni (per esempio Gemini, Groq e Tailwind CDN) richiedono comunque una connessione e non sono garantite offline.
+Le richieste a servizi esterni (per esempio Gemini, Groq e Tailwind CDN) richiedono comunque una connessione e non sono garantite offline. Il timer di recupero funziona mentre la pagina è attiva; suoni, vibrazione e notifiche dipendono dai permessi e dal supporto del browser e non sono garantiti a schermo bloccato.
 
 ## Coach AI e chiavi API
 
