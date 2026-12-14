@@ -18,7 +18,9 @@ GitHub Pages serve esclusivamente contenuti statici: non esegue Node.js, API ser
 - `backup.js`: esportazione e ripristino locale dei dati in formato JSON, senza includere le chiavi API.
 - `exercises.js`: catalogo locale di 40 esercizi con ID, distretto, target, sinergisti, pattern, attrezzatura, curva di resistenza e ROM.
 - `anatomia-muscolare.webp`: asset anatomico.
-- `coach-core.js`: prompt, schema di risposta, istruzioni di sistema e modello AI condivisi dai due adattatori serverless.\n- `build.mjs`: copia HTML, CSS, JavaScript e gli altri asset statici in `dist/`.
+- `coach-core.js`: prompt, schema di risposta, istruzioni di sistema e modello AI condivisi dai due adattatori serverless.
+- `storage.js`: funzioni comuni per leggere, scrivere e rimuovere dati locali in modo protetto.
+- `build.mjs`: copia HTML, CSS, JavaScript e gli altri asset statici in `dist/`.
 
 ## PWA e uso offline
 
