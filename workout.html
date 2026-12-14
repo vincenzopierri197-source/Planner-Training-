@@ -129,7 +129,7 @@ function exercise(id){return allExercises().find(e=>e.id===id)}
 function switchTab(name){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id==='tab-'+name));document.querySelectorAll('.navbtn').forEach(x=>x.setAttribute('aria-selected',String(x.dataset.tab===name)));if(name==='progress')renderProgress();if(name==='history')renderHistory();if(name==='body')renderMuscle()}
 document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 $('openBody').onclick=()=>switchTab('body');
-function addExercise(id){const ex=exercise(id);if(!ex||draft.some(x=>x.id===id))return;const count=Number(ex.defaultSets)||3;draft.push({id,restSeconds:Number(ex.restSeconds)||120,sets:Array.from({length:Math.max(1,Math.min(20,count))},()=>({kg:'',reps:'',rir:''}))});renderDraft();$('saveMessage').textContent='Esercizio aggiunto alla seduta.'}
+function addExercise(id){const ex=exercise(id);if(!ex||draft.some(x=>x.id===id))return;const count=Number(ex.defaultSets)||3;draft.push({id,restSeconds:Number(ex.restSeconds)||recommendedRest(ex),sets:Array.from({length:Math.max(1,Math.min(20,count))},()=>({kg:'',reps:'',rir:''}))});renderDraft();$('saveMessage').textContent='Esercizio aggiunto alla seduta.'}
 function previousPerformance(id){
  return [...sessions].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(Number(b.id)||0)-(Number(a.id)||0))
   .map(session=>({session,exercise:session.exercises.find(item=>item.id===id)}))
@@ -173,6 +173,7 @@ function finishRestTimer(){
  if('Notification'in window&&Notification.permission==='granted')new Notification('Recupero terminato',{body:'Puoi riprendere la prossima serie.'});
 }
 function startRestTimer(idx){
+ if('Notification'in window&&Notification.permission==='default')Notification.requestPermission().catch(()=>{});
  if(restTimer.idx!==idx){stopRestTimer();restTimer={idx,remaining:Number(draft[idx]?.restSeconds)||recommendedRest(exercise(draft[idx]?.id)),endsAt:0,interval:null}}
  if(restTimer.interval){restTimer.remaining=Math.max(0,Math.ceil((restTimer.endsAt-Date.now())/1000));stopRestTimer();paintRestTimer();return}
  if(restTimer.remaining<=0)restTimer.remaining=Number(draft[idx]?.restSeconds)||recommendedRest(exercise(draft[idx]?.id));
@@ -214,7 +215,7 @@ function renderDraft(){
  root.querySelectorAll('[data-substitute-toggle]').forEach(b=>b.onclick=()=>showSubstitutes(+b.dataset.substituteToggle));
  root.querySelectorAll('[data-timer-start]').forEach(b=>b.onclick=()=>startRestTimer(+b.dataset.timerStart));
  root.querySelectorAll('[data-timer-reset]').forEach(b=>b.onclick=()=>resetRestTimer(+b.dataset.timerReset));
- root.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{draft.splice(+b.dataset.remove,1);renderDraft()});
+ root.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{const removed=+b.dataset.remove;if(restTimer.idx===removed){stopRestTimer();restTimer={idx:null,remaining:0,endsAt:0,interval:null}}else if(restTimer.idx!==null&&restTimer.idx>removed)restTimer.idx--;draft.splice(removed,1);renderDraft()});
  root.querySelectorAll('[data-addset]').forEach(b=>b.onclick=()=>{draft[+b.dataset.addset].sets.push({kg:'',reps:'',rir:''});renderDraft()});
  root.querySelectorAll('[data-delset]').forEach(b=>b.onclick=()=>{const x=draft[+b.dataset.delset];if(x.sets.length>1)x.sets.splice(+b.dataset.set,1);renderDraft()});
  root.querySelectorAll('[data-field]').forEach(i=>i.onchange=()=>{draft[+i.dataset.ex].sets[+i.dataset.set][i.dataset.field]=i.value});
